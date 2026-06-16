@@ -2,12 +2,16 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
+  ArrowRight,
   BarChart3,
   BookOpen,
+  Calculator,
+  CalendarClock,
   Code2,
   Database,
   Gauge,
   GitBranch,
+  ListChecks,
   Menu,
   Plus,
   RotateCcw,
@@ -78,6 +82,9 @@ import {
 
 const navItems = [
   { label: "Home", path: "/", icon: BookOpen },
+  { label: "Generate Event", path: "/events/generate", icon: CalendarClock },
+  { label: "Score Event", path: "/events/score", icon: Calculator },
+  { label: "Rank Event", path: "/events/rank", icon: ListChecks },
   { label: "Dataset", path: "/dataset", icon: Database },
   { label: "Ranking", path: "/ranking", icon: Trophy },
   { label: "Visualizer", path: "/visualizer", icon: GitBranch },
@@ -86,6 +93,42 @@ const navItems = [
 ];
 
 const formatScore = (value) => Number(value || 0).toFixed(2);
+
+const eventPages = [
+  {
+    label: "Generate Dataset",
+    path: "/events/generate",
+    icon: CalendarClock,
+    action: "Generate",
+    title: "Event 1: Candidate Dataset Generation",
+    description:
+      "Create or load recommendation candidates before the ranking engine starts.",
+    detail:
+      "This page represents the first real-time event: new products, videos, courses, articles, and ads enter the candidate pool.",
+  },
+  {
+    label: "Calculate Scores",
+    path: "/events/score",
+    icon: Calculator,
+    action: "Score",
+    title: "Event 2: Behavior Score Calculation",
+    description:
+      "Clicks, ratings, view time, saves, and category match become relevance scores.",
+    detail:
+      "The dashboard applies the weighted formula and keeps the score transparent for DSA evaluation.",
+  },
+  {
+    label: "Rank Results",
+    path: "/events/rank",
+    icon: ListChecks,
+    action: "Rank",
+    title: "Event 3: Randomized Quick Sort Ranking",
+    description:
+      "The scored candidates are sorted from highest relevance to lowest relevance.",
+    detail:
+      "Random pivots reduce patterned worst-case behavior while comparisons, swaps, and pivots are recorded.",
+  },
+];
 
 function RootApp() {
   return (
@@ -217,17 +260,30 @@ function RecommendationSite() {
   };
 
   const page = navItems.find((item) => item.path === location.pathname) ?? navItems[0];
+  const isHome = location.pathname === "/";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="grid min-h-screen lg:grid-cols-[268px_minmax(0,1fr)]">
         <DesktopSidebar />
         <main className="min-w-0">
-          <Header page={page} context={context} />
+          <Header page={page} context={context} isHome={isHome} />
           <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-            <MetricsStrip context={context} />
+            {!isHome && <MetricsStrip context={context} />}
             <Routes>
               <Route path="/" element={<HomePage context={context} />} />
+              <Route
+                path="/events/generate"
+                element={<EventPage context={context} event={eventPages[0]} />}
+              />
+              <Route
+                path="/events/score"
+                element={<EventPage context={context} event={eventPages[1]} />}
+              />
+              <Route
+                path="/events/rank"
+                element={<EventPage context={context} event={eventPages[2]} />}
+              />
               <Route path="/dataset" element={<DatasetPage context={context} />} />
               <Route path="/ranking" element={<RankingPage context={context} />} />
               <Route path="/visualizer" element={<VisualizerPage context={context} />} />
@@ -294,7 +350,7 @@ function NavItem({ item }) {
   );
 }
 
-function Header({ page, context }) {
+function Header({ page, context, isHome }) {
   return (
     <header className="border-b bg-background/95 supports-backdrop-filter:bg-background/80 supports-backdrop-filter:backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8">
@@ -320,7 +376,7 @@ function Header({ page, context }) {
             </Link>
           </Button>
         </div>
-        <ControlBar context={context} />
+        {!isHome && <ControlBar context={context} />}
       </div>
     </header>
   );
@@ -481,65 +537,179 @@ function MetricsStrip({ context }) {
 
 function HomePage({ context }) {
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)]">
-      <Card>
-        <CardHeader>
-          <CardDescription>DSA + Recommendation Systems</CardDescription>
-          <CardTitle className="text-3xl">A real website flow for the ranking stage</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-5 text-muted-foreground">
-          <p>
-            This project demonstrates how modern platforms convert user behavior
-            into relevance scores and then rank candidate items. The web app is
-            now split into proper pages for dataset management, ranking,
-            algorithm visualization, performance analysis, and C++ source review.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {["Structs", "Vectors", "Recursion", "Random pivots", "Partitioning", "Top-N"].map(
-              (item) => (
-                <Badge key={item} variant="secondary">
-                  {item}
-                </Badge>
-              ),
-            )}
+    <div className="flex flex-col gap-8">
+      <section className="animate-rise grid gap-6 rounded-xl border bg-card p-6 shadow-sm lg:grid-cols-[minmax(0,1.1fr)_420px] lg:p-8">
+        <div className="flex flex-col justify-center gap-5">
+          <Badge className="w-fit" variant="secondary">
+            Real-Time Recommendation Engine
+          </Badge>
+          <div className="flex flex-col gap-3">
+            <h2 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+              Rank products, videos, courses, articles, and ads with Randomized Quick Sort.
+            </h2>
+            <p className="max-w-2xl text-base leading-7 text-muted-foreground">
+              This homepage starts the project like a real website. Follow the
+              event pages to generate candidates, calculate scores, sort the
+              ranking, visualize the algorithm, and review performance.
+            </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button asChild>
-              <Link to="/dataset">
-                <Database data-icon="inline-start" />
-                Manage Dataset
+              <Link to="/events/generate">
+                Start Events
+                <ArrowRight data-icon="inline-end" />
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/visualizer">
-                <GitBranch data-icon="inline-start" />
-                View Visualizer
+              <Link to="/ranking">
+                View Ranking
+                <Trophy data-icon="inline-end" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+        <Card className="animate-float">
+          <CardHeader>
+            <CardDescription>Live Top 3 Preview</CardDescription>
+            <CardTitle>Current recommendation output</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {context.rankedItems.slice(0, 3).map((item, index) => (
+              <div
+                className="group flex items-center justify-between gap-3 rounded-lg border bg-card p-3 transition-transform hover:-translate-y-0.5"
+                key={item.itemId}
+              >
+                <div className="min-w-0">
+                  <Badge variant={index === 0 ? "default" : "secondary"}>Rank {index + 1}</Badge>
+                  <p className="mt-2 truncate font-medium">{item.title}</p>
+                  <p className="text-sm text-muted-foreground">{item.category}</p>
+                </div>
+                <p className="text-2xl font-semibold text-primary">{formatScore(item.score)}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        {eventPages.map((event, index) => {
+          const Icon = event.icon;
+          return (
+            <Card className="animate-rise transition-transform hover:-translate-y-1" key={event.path} style={{ animationDelay: `${index * 90}ms` }}>
+              <CardHeader>
+                <CardAction className="rounded-lg bg-primary/10 p-2 text-primary">
+                  <Icon />
+                </CardAction>
+                <CardDescription>Workflow Event {index + 1}</CardDescription>
+                <CardTitle>{event.label}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                <p className="text-sm text-muted-foreground">{event.description}</p>
+                <Button asChild variant="outline">
+                  <Link to={event.path}>
+                    Open Page
+                    <ArrowRight data-icon="inline-end" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-4">
+        {[
+          ["Items", `${context.filteredItems.length}`],
+          ["Algorithm", "Quick Sort"],
+          ["Comparisons", context.metrics?.comparisons.toLocaleString() || "0"],
+          ["Swaps", context.metrics?.swaps.toLocaleString() || "0"],
+        ].map(([label, value]) => (
+          <Card className="animate-rise" key={label}>
+            <CardHeader>
+              <CardDescription>{label}</CardDescription>
+              <CardTitle className="text-2xl">{value}</CardTitle>
+            </CardHeader>
+          </Card>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+function EventPage({ context, event }) {
+  const Icon = event.icon;
+  const actionHandlers = {
+    Generate: () => context.generateNewDataset(context.datasetSize),
+    Score: context.calculateScores,
+    Rank: context.rankItems,
+  };
+  const nextLinks = {
+    Generate: "/events/score",
+    Score: "/events/rank",
+    Rank: "/ranking",
+  };
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <Card className="animate-rise">
+        <CardHeader>
+          <CardAction className="rounded-lg bg-primary/10 p-2 text-primary">
+            <Icon />
+          </CardAction>
+          <CardDescription>{event.action} workflow page</CardDescription>
+          <CardTitle className="text-3xl">{event.title}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-5">
+          <p className="text-muted-foreground">{event.detail}</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <MiniMetric label="Candidates" value={context.filteredItems.length.toLocaleString()} />
+            <MiniMetric label="Top-N" value={String(context.topN)} />
+            <MiniMetric label="Category" value={context.category} />
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={actionHandlers[event.action]}>
+              {event.action === "Generate" && <Sparkles data-icon="inline-start" />}
+              {event.action === "Score" && <Zap data-icon="inline-start" />}
+              {event.action === "Rank" && <Shuffle data-icon="inline-start" />}
+              Run {event.action}
+            </Button>
+            <Button asChild variant="outline">
+              <Link to={nextLinks[event.action]}>
+                Next Page
+                <ArrowRight data-icon="inline-end" />
               </Link>
             </Button>
           </div>
         </CardContent>
       </Card>
-      <Card>
+
+      <Card className="animate-rise">
         <CardHeader>
-          <CardTitle>Current Top 3</CardTitle>
-          <CardDescription>Live output from the ranking engine</CardDescription>
+          <CardTitle>Event Output</CardTitle>
+          <CardDescription>Live state after this workflow step.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          {context.rankedItems.slice(0, 3).map((item, index) => (
-            <div
-              className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3"
-              key={item.itemId}
-            >
+          {context.rankedItems.slice(0, 5).map((item, index) => (
+            <div className="flex items-center justify-between gap-3 rounded-lg border p-3" key={item.itemId}>
               <div className="min-w-0">
-                <Badge variant={index === 0 ? "default" : "secondary"}>Rank {index + 1}</Badge>
+                <Badge variant={index < 3 ? "default" : "secondary"}>{index + 1}</Badge>
                 <p className="mt-2 truncate font-medium">{item.title}</p>
                 <p className="text-sm text-muted-foreground">{item.category}</p>
               </div>
-              <p className="text-2xl font-semibold text-primary">{formatScore(item.score)}</p>
+              <p className="font-semibold text-primary">{formatScore(item.score)}</p>
             </div>
           ))}
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+function MiniMetric({ label, value }) {
+  return (
+    <div className="rounded-lg border bg-muted/40 p-3">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mt-2 truncate text-lg font-semibold">{value}</p>
     </div>
   );
 }
